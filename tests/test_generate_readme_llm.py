@@ -263,5 +263,22 @@ class TestParseAndChunkRepositoryFiltering(unittest.TestCase):
         result = self._run_parser(files, include_patterns=["*.py"])
         self.assertEqual(sorted(result), sorted(["another.py", "file.py"]))
 
+    def test_include_pattern_all_py_files_across_paths(self):
+        # '*' should match '/' as a normal character in fnmatch, so '*.py'
+        # matches Python files regardless of nested directories.
+        files = {
+            "main.py": "content",
+            "src/app/module.py": "content",
+            "src/utils/helpers.py": "content",
+            "docs/readme.txt": "content",
+            "tests/test_module.py": "content",
+            "assets/script.js": "content"
+        }
+        result = self._run_parser(files, include_patterns=["*.py"])
+        self.assertEqual(
+            sorted(result),
+            sorted(["main.py", "src/app/module.py", "src/utils/helpers.py", "tests/test_module.py"])
+        )
+
 if __name__ == '__main__':
     unittest.main()
